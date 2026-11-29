@@ -5,7 +5,7 @@ from django import forms
 class UserRegisterForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ['email', 'phone', 'avatar', 'country']
+        fields = ['email', 'username', 'phone', 'avatar', 'country', 'password1', 'password2']
 
 
 class UserLoginForm(AuthenticationForm):

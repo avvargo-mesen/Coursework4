@@ -9,6 +9,7 @@ class User(AbstractUser):
     avatar = models.ImageField(upload_to="users/avatars/", verbose_name="Аватар", help_text = 'Загрузите картинку',
                                blank=True, null=True)
     country = models.CharField(max_length=100, blank=True, null=True)
+    token = models.CharField(max_length=100, verbose_name='Токен', blank=True, null=True)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
