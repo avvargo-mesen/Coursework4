@@ -34,7 +34,7 @@ class Message (models.Model):
         verbose_name_plural = "Сообщения"
 
 class Mailing(models.Model):
-    '''Модель Рассылка - возвращает стаус отправки'''
+    '''Модель Рассылки - возвращает стаус отправки'''
     STATUS_CHOICES = [
         ('created', 'Создана'),
         ('started', 'Запущена'),
@@ -55,6 +55,7 @@ class Mailing(models.Model):
         verbose_name_plural = "Рассылки"
 
     def update_status(self):
+        '''Обновляет статус рассылки в базе данных'''
         now = timezone.now()
         if now < self.start_time:
             status = 'created'

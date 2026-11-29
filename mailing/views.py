@@ -1,9 +1,12 @@
-from django.shortcuts import render
-from .models import Mailing, Client, Message
+from django.shortcuts import render, get_object_or_404, redirect
+from .models import Mailing, Client, Message, Attempt
 from .forms import ClientForm, MessageForm, MailingForm
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.urls import reverse_lazy
-
+from django.utils import timezone
+from django.core.mail import send_mail
+from django.conf import settings
+from django.contrib import messages
 # Create your views here.
 
 def home(request):
@@ -110,3 +113,22 @@ class MailingDetailView(DetailView):
         obj = super().get_object(queryset)
         obj.update_status()
         return obj
+
+def send_mailing(request, pk):
+
+    mailing = get_object_or_404(Mailing, pk=pk)
+    now = timezone.now()
+    attempts = []
+    if mailing.start_time <= now <= mailing.end_time:
+        mailing.update_status()
+        for recipient in mailing.recipients.all():
+            try:
+                send_mail(mailing.message.subject, mailing.message.body, settings.DEFAULT_FROM_EMAIL,[recipient.email])
+                attempts.append(Attempt(attempt_time=timezone.now(), status='success', server_response='Письмо успешно отправлено', mailing=mailing))
+            except:
+                attempts.append(Attempt(attempt_time=timezone.now(), status='failed', server_response='Письмо не отправлено', mailing=mailing))
+        Attempt.objects.bulk_create(attempts)
+        messages.success(request, 'Рассылка успешно выполнена')
+    else:
+        messages.error(request, 'Время рассылки ещё не наступило или уже истекло')
+    return redirect('mailing:MailingDetail', pk=pk)

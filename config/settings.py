@@ -113,7 +113,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Europe/Moscow'
 
 USE_I18N = True
 
@@ -134,9 +134,16 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+    "default": {
+        "BACKEND": 'django.core.mail.backends.smtp.EmailBackend',
+        "OPTIONS": {
+            "host": 'smtp.yandex.ru',
+            "port": 465,
+            "use_ssl": True,
+            #"use_tls": False,
+            "username": os.getenv('EMAIL_HOST_USER'),
+            "password": os.getenv('EMAIL_HOST_PASSWORD'),},},}
 
 AUTH_USER_MODEL = 'users.User'
+
+DEFAULT_FROM_EMAIL = os.getenv("EMAIL_HOST_USER")
