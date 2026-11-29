@@ -1,0 +1,15 @@
+{% extends 'mailing/base.html' %}
+
+
+{% block content %}
+<p>Список пользователей</p>
+{% for u in object_list %}
+<p>
+    {{ u.email }} — {% if u.is_active %}Активен{% else %}Заблокирован{% endif %}
+    {% if perms.users.can_block_user and u != user %}
+    <a class="btn btn-warning btn-sm" href="{% url 'users:toggle_user_block' u.pk %}">
+        {% if u.is_active %}Заблокировать{% else %}Разблокировать{% endif %}</a>
+    {% endif %}
+</p>
+{% endfor %}
+{% endblock%}

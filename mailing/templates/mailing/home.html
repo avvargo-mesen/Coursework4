@@ -1,0 +1,12 @@
+{% extends 'mailing/base.html' %}
+{% load cache %}
+
+{% block content %}
+    <div class="container mt-5">
+        {% cache 60 home_stats %}
+        <p>Всего рассылок: {{ total_mailings }}</p>
+        <p>Активных рассылок: {{ active_mailings }}</p>
+        <p>Уникальных получателей: {{ unique_clients }}</p>
+        {% endcache %}
+    </div>
+{% endblock %}
