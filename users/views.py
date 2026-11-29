@@ -7,6 +7,8 @@ from django.core.mail import send_mail
 from django.contrib.auth.views import LoginView
 from django.conf import settings
 import secrets
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.decorators import login_required
 
 from users.models import User
 from .forms import UserRegisterForm, UserLoginForm
@@ -38,3 +40,18 @@ def email_verification(request, token):
 class UserLoginView(LoginView):
     form_class = UserLoginForm
     template_name = 'login.html'
+
+class UserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    model = User
+    template_name = 'user_list.html'
+    permission_required = 'users.can_view_all_users'
+
+@login_required
+def toggle_user_block(request, pk):
+    if not request.user.has_perm('users.can_block_user'):
+        return redirect('users:user_list')
+    user = get_object_or_404(User, pk=pk)
+    if user != request.user:
+        user.is_active = not user.is_active
+        user.save(update_fields=['is_active'])
+    return redirect('users:user_list')

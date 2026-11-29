@@ -19,6 +19,7 @@ class Client(models.Model):
     class Meta:
         verbose_name = "Клиент"
         verbose_name_plural = "Клиенты"
+        permissions = (('can_view_all_clients', 'Может просматривать всех клиентов'),)
 
 class Message (models.Model):
     '''Модель Сообщение - возвращает тему письма'''
@@ -53,6 +54,7 @@ class Mailing(models.Model):
     class Meta:
         verbose_name = "Рассылка"
         verbose_name_plural = "Рассылки"
+        permissions = (('can_view_all_mailings', 'Может просматривать все рассылки'), ('can_disable_mailing', 'Может отключать рассылки'))
 
     def update_status(self):
         '''Обновляет статус рассылки в базе данных'''

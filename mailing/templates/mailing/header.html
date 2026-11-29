@@ -19,6 +19,11 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'mailing:ClientList' %}">Клиенты</a>
                 </li>
+                {% if perms.users.can_view_all_users %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'users:user_list' %}">Пользователи</a>
+                </li>
+                {% endif %}
             </ul>
             {% if user.is_authenticated %} Привет, {{ user.email }}! <form method="post" action="{% url 'users:logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm ms-2">Выйти</button></form>
             {% else %} <a class="btn btn-outline-secondary btn-sm ms-2" href="{% url 'users:login' %}">Войти</a> <a class="btn btn-outline-secondary btn-sm ms-2" href="{% url 'users:register' %}">Регистрация</a>

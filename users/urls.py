@@ -1,7 +1,7 @@
 from django.urls import path, reverse_lazy
 from . import views
 from django.contrib.auth.views import LoginView, LogoutView, PasswordResetView, PasswordResetDoneView, PasswordResetConfirmView, PasswordResetCompleteView
-from .views import RegisterView, UserLoginView, email_verification
+from .views import RegisterView, UserLoginView, email_verification, UserListView, toggle_user_block
 
 
 app_name = 'users'
@@ -16,5 +16,6 @@ urlpatterns = [
      path('password-reset/done/', PasswordResetDoneView.as_view(template_name='password_reset_done.html'), name='password_reset_done'),
      path('password-reset/<uidb64>/<token>/', PasswordResetConfirmView.as_view(template_name='password_reset_confirm.html', success_url=reverse_lazy('users:password_reset_complete')), name='password_reset_confirm'),
      path('password-reset/complete/', PasswordResetCompleteView.as_view(template_name='password_reset_complete.html'), name='password_reset_complete'),
-
+     path('list/', UserListView.as_view(), name='user_list'),
+     path('block/<int:pk>/', toggle_user_block, name='toggle_user_block'),
      ]
