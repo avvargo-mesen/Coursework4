@@ -9,13 +9,28 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, PermissionRequiredMixin
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
+
 # Create your views here.
 
 def home(request):
+    total_mailings = cache.get('total_mailings')
+    if total_mailings is None:
+        total_mailings = Mailing.objects.count()
+        cache.set('total_mailings', total_mailings, 60)
+    active_mailings = cache.get('active_mailings')
+    if active_mailings is None:
+        active_mailings = Mailing.objects.filter(status='started').count()
+        cache.set('active_mailings', active_mailings, 60)
+    unique_clients = cache.get('unique_clients')
+    if unique_clients is None:
+        unique_clients = Client.objects.count()
+        cache.set('unique_clients', unique_clients, 60)
+
     context = {
-        'total_mailings': Mailing.objects.count(),
-        'active_mailings': Mailing.objects.filter(status='started').count(),
-        'unique_clients': Client.objects.count(),
+        'total_mailings': total_mailings,
+        'active_mailings': active_mailings,
+        'unique_clients': unique_clients,
         }
     return render(request, 'mailing/home.html', context)
 
@@ -183,6 +198,7 @@ def disable_mailing(request, pk):
         mailing.save(update_fields=['status'])
         messages.success(request, 'Рассылка отключена')
         return redirect('mailing:MailingList')
+
 
 
 
